@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="{{ setting('default_language', 'tr') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ setting('seo_default_title', 'Akademi Çevre Entegre Atık Yönetimi Endüstri A.Ş') }}</title>
+    <meta name="description" content="{{ setting('seo_meta_description', 'Akademi Çevre atık yönetimi hizmetlerinde uzmanlaşmış bir kuruluştur.') }}">
+    <link rel="icon" href="{{ setting('favicon', asset('frontend/akademicevre-logo-yeni.webp')) }}" sizes="32x32">
+    <link rel="stylesheet" href="{{ asset('frontend/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('frontend/d0d9e587f2dcd61ea8f62f891716cc79.css') }}">
+    {!! setting('tracking_script_head') !!}
+</head>
+<body>
+    @include('layouts.frontend.includes.header')
+    <main id="content">
+        @yield('content')
+    </main>
+    @include('layouts.frontend.includes.footer')
+    <script src="{{ asset('frontend/jquery.min.js') }}"></script>
+    <script src="{{ asset('frontend/bootstrap.bundle.min.js') }}"></script>
+    {!! setting('tracking_script_body') !!}
+</body>
+</html>

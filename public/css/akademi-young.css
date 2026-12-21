@@ -1,0 +1,199 @@
+/* Akademi Young component styles. Every selector is scoped to its root. */
+#akademi-young-section,
+#akademi-young-section * {
+  box-sizing: border-box;
+}
+
+#akademi-young-section {
+  --ay-green: #1a5632;
+  --ay-lime: #76bc21;
+  --ay-text: #555;
+  --ay-border: #eeeeee;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 20px;
+  color: var(--ay-text);
+  background: #fff;
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+#akademi-young-section .ay-header {
+  margin: 0 auto 50px;
+  text-align: center;
+}
+
+#akademi-young-section .ay-header h2 {
+  position: relative;
+  margin: 0 0 15px;
+  color: var(--ay-green);
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 800;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+#akademi-young-section .ay-header h2::after {
+  display: block;
+  width: 80px;
+  height: 4px;
+  margin: 10px auto 0;
+  background: var(--ay-lime);
+  content: "";
+}
+
+#akademi-young-section .ay-header p {
+  max-width: 700px;
+  margin: 0 auto;
+  color: #555;
+  font-size: clamp(16px, 1.8vw, 18px);
+  line-height: 1.6;
+}
+
+#akademi-young-section .ay-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+#akademi-young-section .ay-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 420px;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 40px 30px;
+  border: 1px solid var(--ay-border);
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+#akademi-young-section .ay-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--ay-green);
+  content: "";
+  transition: background-color 0.3s ease;
+}
+
+#akademi-young-section .ay-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--ay-lime);
+  box-shadow: 0 15px 35px rgb(26 86 50 / 10%);
+}
+
+#akademi-young-section .ay-card:hover::before {
+  background: var(--ay-lime);
+}
+
+#akademi-young-section .ay-badge {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 5px 15px;
+  border: 1px solid var(--ay-lime);
+  border-radius: 50px;
+  background: #f1f8e9;
+  color: var(--ay-green);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+#akademi-young-section .ay-icon {
+  display: grid;
+  width: 80px;
+  height: 80px;
+  place-items: center;
+  margin: 0 auto 25px;
+  border-radius: 50%;
+  background: rgb(118 188 33 / 10%);
+  color: var(--ay-green);
+  font-size: 35px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#akademi-young-section .ay-card:hover .ay-icon {
+  background: var(--ay-lime);
+  color: #fff;
+}
+
+#akademi-young-section .ay-card h3 {
+  margin: 0 0 15px;
+  color: var(--ay-green);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#akademi-young-section .ay-card p {
+  margin: 0 0 25px;
+  color: #666;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+#akademi-young-section .ay-btn-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: center;
+  color: var(--ay-green);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+#akademi-young-section .ay-btn-more:hover {
+  color: var(--ay-lime);
+}
+
+#akademi-young-section .ay-btn-more:focus-visible {
+  border-radius: 3px;
+  outline: 3px solid var(--ay-lime);
+  outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  #akademi-young-section .ay-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  #akademi-young-section {
+    padding: 42px 16px;
+  }
+
+  #akademi-young-section .ay-header {
+    margin-bottom: 32px;
+  }
+
+  #akademi-young-section .ay-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  #akademi-young-section .ay-card {
+    min-height: 0;
+    padding: 32px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #akademi-young-section *,
+  #akademi-young-section *::before,
+  #akademi-young-section *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

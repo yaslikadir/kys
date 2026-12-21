@@ -1,0 +1,1 @@
+@extends('backend.settings.layout') @section('settings_title', 'Yapım Aşamasında') @section('settings_content') Bu sayfa yapım aşamasındadır. @endsection
