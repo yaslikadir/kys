@@ -140,8 +140,11 @@
                 </select>
             </div>
             <div class="col-md-3 mb-3">
-                <label class="small mb-1">Aktif Diller (Örn: tr,us,de)</label>
-                <input type="text" name="footer_active_languages" class="form-control" value="{{ $settings['footer_active_languages'] ?? 'tr,us,de' }}" placeholder="Virgülle ayırın">
+                <label class="small mb-1">Aktif Diller</label>
+                <div class="form-control bg-light text-muted" style="min-height:38px">
+                    Dil sekmesindeki aktif diller kullanılır.
+                </div>
+                <small class="text-muted">Bu alan artık <strong>Dil & Bölge</strong> ayarından yönetilir.</small>
             </div>
             <div class="col-md-3 mb-3">
                 <label class="small mb-1">Telif Hakkı Hizalaması</label>

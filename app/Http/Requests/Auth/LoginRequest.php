@@ -40,10 +40,19 @@ class LoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
+        if ((string) setting('security_login_active', '1') !== '1') {
+            throw ValidationException::withMessages([
+                'email' => 'Yönetici girişi geçici olarak kapatılmıştır.',
+            ]);
+        }
+
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+        $credentials = $this->only('email', 'password');
+        $credentials['is_active'] = true;
+
+        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
+            RateLimiter::hit($this->throttleKey(), $this->lockoutSeconds());
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -60,7 +69,9 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        $maxAttempts = max(1, min(100, (int) setting('security_max_attempts', 5)));
+
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), $maxAttempts)) {
             return;
         }
 
@@ -74,6 +85,11 @@ class LoginRequest extends FormRequest
                 'minutes' => ceil($seconds / 60),
             ]),
         ]);
+    }
+
+    private function lockoutSeconds(): int
+    {
+        return max(1, min(1440, (int) setting('security_lockout_time', 15))) * 60;
     }
 
     /**

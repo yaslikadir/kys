@@ -4,7 +4,15 @@
 
     <div class="alert alert-warning alert-solid mb-4">
         <i data-feather="alert-triangle" class="me-1"></i>
-        Siteyi bakım moduna aldığınızda normal ziyaretçiler belirlediğiniz mesajı görür. Yöneticiler panele ve siteye erişmeye devam edebilir. Bakım modunu <strong>Genel Ayarlar</strong> sekmesinden aktif edebilirsiniz.
+        Siteyi bakım moduna aldığınızda normal ziyaretçiler belirlediğiniz mesajı görür. Yönetim paneli ve izinli IP adresleri erişmeye devam eder.
+    </div>
+
+    <div class="mb-4">
+        <label class="small mb-1">Bakım Modu</label>
+        <select class="form-select" name="maintenance_active">
+            <option value="0" @selected(($settings['maintenance_active'] ?? '0') === '0')>Pasif (Site yayında)</option>
+            <option value="1" @selected(($settings['maintenance_active'] ?? '0') === '1')>Aktif (Ziyaretçilere bakım ekranı göster)</option>
+        </select>
     </div>
 
     <h5 class="text-primary mb-3"><i data-feather="settings" class="me-2"></i>Bakım Ekranı İçeriği</h5>

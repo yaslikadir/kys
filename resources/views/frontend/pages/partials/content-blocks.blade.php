@@ -219,7 +219,7 @@
             @php $height = min(max((int)($data['height'] ?? 40), 1), 500); @endphp<div aria-hidden="true" style="height:{{ $height }}px"></div>
             @break
         @case('html')
-            @php $html = is_string($block['data'] ?? null) ? $block['data'] : ($data['text'] ?? ''); @endphp<div class="content-html mb-4">{!! $safeHtmlBlock($html) !!}</div>
+            @php $html = is_string($block['data'] ?? null) ? $block['data'] : ($data['html'] ?? ($data['text'] ?? '')); @endphp<div class="content-html mb-4">{!! $safeHtmlBlock($html) !!}</div>
             @break
         @case('image_five')
             @php

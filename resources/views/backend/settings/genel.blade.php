@@ -36,15 +36,11 @@
     <!-- Varsayılanlar Alt Grubu -->
     <h5 class="text-primary mb-3"><i data-feather="map-pin" class="me-2"></i>Bölgesel Varsayılanlar</h5>
     <div class="row gx-3 mb-4">
-        <div class="col-md-4">
-            <label class="small mb-1">Varsayılan Dil</label>
-            <input class="form-control" type="text" name="default_language" value="{{ $settings['default_language'] ?? 'tr' }}" placeholder="Örn: tr">
-        </div>
-        <div class="col-md-4">
+        <div class="col-md-6">
             <label class="small mb-1">Varsayılan Ülke</label>
             <input class="form-control" type="text" name="default_country" value="{{ $settings['default_country'] ?? 'Türkiye' }}">
         </div>
-        <div class="col-md-4">
+        <div class="col-md-6">
             <label class="small mb-1">Varsayılan Şehir</label>
             <input class="form-control" type="text" name="default_city" value="{{ $settings['default_city'] ?? 'İstanbul' }}">
         </div>

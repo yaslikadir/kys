@@ -74,7 +74,7 @@
         </div>
 
         <div class="col-xl-3">
-            <div class="card shadow-sm border-0 mb-4 sticky-xl-top" style="top: 1rem; z-index: 1;">
+            <div class="card shadow-sm border-0 mb-4 page-settings-card"">
                 <div class="card-header bg-white fw-bold text-primary">
                     <i class="fas fa-cog me-2"></i>Sayfa Ayarları
                 </div>
@@ -129,6 +129,15 @@
         </div>
     </div>
 </form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (!window.tinymce) return;
+    document.querySelectorAll('textarea.page-translation-rich-text').forEach(function (textarea) {
+        tinymce.init({ target: textarea, height: 260, menubar: false, plugins: 'lists link code', toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | link | code', language: 'tr' });
+    });
+});
+</script>
 
 {{-- Modül şablonları --}}
 <template id="tpl-heading">
@@ -501,6 +510,14 @@
     .font-monospace { font-size: .85rem; }
     .nested-column { min-height: 130px; padding: .75rem; border: 1px dashed #cbd5e1; border-radius: .45rem; background: #fff; }
     .nested-container:empty::before { content: 'Bu sütuna modül ekleyin'; display: block; color: #adb5bd; font-size: .78rem; text-align: center; padding: .8rem .2rem; }
+    .nested-column { min-width: 0; overflow: hidden; }
+    .nested-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+    .nested-toolbar .btn { width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; padding: .32rem .25rem; font-size: .74rem; }
+    @media (max-width: 575.98px) { .nested-toolbar { grid-template-columns: 1fr; } }
+
+    .nested-toolbar { display:flex; flex-wrap:wrap; gap:.3rem; }
+    .nested-toolbar .btn { flex:1 1 auto; min-width:0; white-space:normal; line-height:1.15; padding:.3rem .38rem; }
+    .page-settings-card { position:relative; z-index:1; }
     .nested-block { border: 1px solid #dee2e6; border-radius: .35rem; padding: .55rem; margin-bottom: .55rem; background: #f8fafc; }
     .nested-block:last-child { margin-bottom: 0; }
     .nested-block-title { font-size: .78rem; font-weight: 600; color: #495057; }

@@ -15,6 +15,20 @@ use Illuminate\Support\Facades\Route;
 // 1. FRONTEND ROTALARI (Ziyaretçi Ekranı)
 // ========================================================
 
+// Dil seçici: mevcut URL'leri bozmadan seçimi session ve cookie'de saklar.
+Route::get('/dil/{locale}', function (\Illuminate\Http\Request $request, string $locale) {
+    abort_unless(in_array($locale, active_locales(), true), 404);
+
+    session(['kyslab_locale' => $locale]);
+    $target = (string) $request->query('redirect', url('/'));
+    $parsed = parse_url($target);
+    if (($parsed['host'] ?? $request->getHost()) !== $request->getHost()) {
+        $target = url('/');
+    }
+
+    return redirect()->to($target)->cookie('kyslab_locale', $locale, 60 * 24 * 365);
+})->where('locale', '[a-z]{2}')->name('locale.switch');
+
 // Site açılır açılmaz ana sayfa çalışır.
 Route::get('/', function () {
     return view('home');
@@ -52,7 +66,7 @@ Route::post('/formlar/{slug}', [PublicFormController::class, 'submit'])->where('
 Route::prefix('yazilar')->name('blog.')->group(function () {
     Route::get('/', [BlogController::class, 'index'])->name('index');
     Route::get('/kategori/{category:slug}', [BlogController::class, 'category'])->name('category');
-    Route::get('/{post:slug}', [BlogController::class, 'show'])->name('show');
+    Route::get('/{slug}', [BlogController::class, 'show'])->name('show');
 });
 
 // ========================================================
@@ -70,6 +84,15 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function () {
     // Site Ayarları (URL: site.com/admin/ayarlar)
     Route::get('/ayarlar/{tab?}', [SettingController::class, 'index'])->name('settings.index');
     Route::post('/ayarlar/{tab}', [SettingController::class, 'update'])->name('settings.update');
+    Route::post('/ayarlar/sistem/cache-temizle', [SettingController::class, 'clearSystemCache'])->name('settings.system.cache');
+    Route::post('/ayarlar/sistem/storage-link', [SettingController::class, 'createStorageLink'])->name('settings.system.storage-link');
+    Route::post('/ayarlar/log/audit-temizle', [SettingController::class, 'clearAuditLog'])->name('settings.log.audit-clear');
+    Route::post('/ayarlar/log/teknik-temizle', [SettingController::class, 'clearTechnicalLog'])->name('settings.log.technical-clear');
+    Route::post('/ayarlar/bildirim/test', [SettingController::class, 'testMail'])->name('settings.mail.test');
+    Route::post('/ayarlar/kullanici/users', [\App\Http\Controllers\Admin\UserController::class, 'store'])->name('admin.users.store');
+    Route::patch('/ayarlar/kullanici/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'update'])->name('admin.users.update');
+    Route::patch('/ayarlar/kullanici/users/{user}/toggle', [\App\Http\Controllers\Admin\UserController::class, 'toggle'])->name('admin.users.toggle');
+    Route::delete('/ayarlar/kullanici/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('admin.users.destroy');
 
     // Profil Ayarları (URL: site.com/admin/profile)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -90,6 +113,7 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function () {
     Route::get('media-api', [\App\Http\Controllers\Backend\MediaController::class, 'apiList'])->name('media.api');
 
     // Sayfalar Modülü
+    Route::match(['get', 'post', 'put'], 'pages/{page}/translation/{locale}/clone', [\App\Http\Controllers\Backend\PageController::class, 'cloneTranslation'])->name('pages.translation.clone');
     Route::resource('pages', \App\Http\Controllers\Backend\PageController::class);
 
     // Yazılar modülü: resim upload dahil mevcut admin auth + verified korumasını kullanır.

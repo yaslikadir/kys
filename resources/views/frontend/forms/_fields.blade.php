@@ -56,6 +56,9 @@
                 </div>
             @endif
         @endforeach
+        @if(!empty($captcha['question']))
+            <div class="mf-field mf-captcha-box"><label for="captcha-answer">Güvenlik sorusu: {{ $captcha['question'] }}<span class="mf-required">*</span></label><input id="captcha-answer" name="captcha_answer" type="number" inputmode="numeric" class="mf-input @error('captcha_answer') mf-invalid @enderror" required autocomplete="off" placeholder="Cevabınızı yazın"> <div class="mf-help">Spam gönderimlerini azaltmak için kısa işlemi cevaplayın.</div>@error('captcha_answer')<div class="text-danger small mt-1">{{ $message }}</div>@enderror</div>
+        @endif
         <button type="submit" class="mf-submit">Gönder</button>
     </form>
 </div>

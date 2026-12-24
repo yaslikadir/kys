@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Page;
+use App\Models\PageTranslation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
@@ -19,7 +20,7 @@ class PageController extends Controller
 
     public function create()
     {
-        return view('backend.pages.create', ['pageVideos' => $this->pageVideoLibrary()]);
+        return view('backend.pages.create', ['pageVideos' => $this->pageVideoLibrary(), 'translations' => collect()]);
     }
 
     public function store(Request $request)
@@ -45,14 +46,23 @@ class PageController extends Controller
             $data['featured_image'] = 'uploads/pages/' . $imageName;
         }
 
-        Page::create($data);
+        $page = Page::create($data);
+        $this->syncTranslations($request, $page);
 
         return redirect()->route('pages.index')->with('success', 'Sayfa başarıyla yayınlandı!');
     }
 
     public function edit(Page $page)
     {
-        return view('backend.pages.edit', ['page' => $page, 'pageVideos' => $this->pageVideoLibrary()]);
+        $locale = request()->query('locale', (string) setting('language_default', 'tr'));
+        $translations = $page->translations()->get()->keyBy('locale');
+        $editingPage = $page;
+        if ($locale !== (string) setting('language_default', 'tr') && isset($translations[$locale])) {
+            $editingPage = $page->translationFor($locale);
+            $editingPage->{$editingPage->getKeyName()} = $page->getKey();
+            $editingPage->featured_image = $page->featured_image;
+        }
+        return view('backend.pages.edit', ['page' => $editingPage, 'sourcePage' => $page, 'editingLocale' => $locale, 'pageVideos' => $this->pageVideoLibrary(), 'translations' => $translations]);
     }
 
     public function update(Request $request, Page $page)
@@ -64,7 +74,18 @@ class PageController extends Controller
             'content.*.data.columns.*.blocks.*.data.video_file' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime|max:204800',
         ]);
 
-        $data = $request->except(['_token', '_method', 'featured_image']);
+        $editingLocale = $request->input('editing_locale', (string) setting('language_default', 'tr'));
+        if ($editingLocale !== (string) setting('language_default', 'tr')) {
+            $content = $request->input('content', []);
+            $content = $this->storePageVideoUploads($request, is_array($content) ? $content : []);
+            PageTranslation::updateOrCreate(
+                ['page_id' => $page->getKey(), 'locale' => $editingLocale],
+                ['title' => trim((string) $request->input('title')), 'slug' => Str::slug($request->input('slug') ?: $request->input('title')), 'content' => $content, 'meta_title' => $request->input('meta_title'), 'meta_description' => $request->input('meta_description')]
+            );
+            return redirect()->route('pages.edit', ['page' => $page, 'locale' => $editingLocale])->with('success', 'Dil içeriği kaydedildi.');
+        }
+
+        $data = $request->except(['_token', '_method', 'featured_image', 'editing_locale']);
         $content = $request->input('content', []);
         $data['content'] = $this->storePageVideoUploads($request, is_array($content) ? $content : []);
         $data['slug'] = $request->slug ? Str::slug($request->slug) : Str::slug($request->title);
@@ -80,6 +101,7 @@ class PageController extends Controller
         }
 
         $page->update($data);
+        $this->syncTranslations($request, $page);
 
         return redirect()->route('pages.index')->with('success', 'Sayfa başarıyla güncellendi!');
     }
@@ -191,5 +213,48 @@ class PageController extends Controller
         $page->delete();
 
         return redirect()->route('pages.index')->with('success', 'Sayfa silindi.');
+    }
+
+    public function cloneTranslation(Request $request, Page $page, string $locale)
+    {
+        abort_unless(array_key_exists($locale, supported_locales()), 404);
+        $default = (string) setting('language_default', 'tr');
+        abort_if($locale === $default, 422, 'Varsayılan dil kopyalanamaz.');
+        PageTranslation::updateOrCreate(
+            ['page_id' => $page->getKey(), 'locale' => $locale],
+            ['title' => $page->title, 'slug' => Str::slug($page->slug.'-'.$locale), 'content' => $page->content ?? [], 'meta_title' => $page->meta_title, 'meta_description' => $page->meta_description]
+        );
+        return redirect()->route('pages.edit', ['page' => $page, 'locale' => $locale])->with('success', ucfirst($locale).' sayfası Türkçe içerikten kopyalandı.');
+    }
+
+    private function syncTranslations(Request $request, Page $page): void
+    {
+        foreach ((array) $request->input('translations', []) as $locale => $translation) {
+            if (!in_array($locale, active_locales(), true) || $locale === (string) setting('language_default', 'tr') || !is_array($translation)) {
+                continue;
+            }
+
+            $title = trim((string) ($translation['title'] ?? ''));
+            if ($title === '') continue;
+
+            $content = $translation['content'] ?? [];
+            if (is_string($translation['content_html'] ?? null) && trim($translation['content_html']) !== '') {
+                $content = [[
+                    'type' => 'html',
+                    'data' => ['html' => $translation['content_html']],
+                ]];
+            }
+
+            PageTranslation::updateOrCreate(
+                ['page_id' => $page->getKey(), 'locale' => $locale],
+                [
+                    'title' => $title,
+                    'slug' => Str::slug($translation['slug'] ?? $title),
+                    'content' => is_array($content) ? $content : [],
+                    'meta_title' => $translation['meta_title'] ?? null,
+                    'meta_description' => $translation['meta_description'] ?? null,
+                ]
+            );
+        }
     }
 }

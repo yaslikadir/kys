@@ -4,9 +4,10 @@
 
 @section('content')
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7/tinymce.min.js" referrerpolicy="origin"></script>
-<form action="{{ route('pages.update', $page) }}" method="POST" enctype="multipart/form-data" id="pageForm">
+<form action="{{ route('pages.update', $sourcePage ?? $page) }}" method="POST" enctype="multipart/form-data" id="pageForm">
     @csrf
     @method('PUT')
+    <input type="hidden" name="editing_locale" value="{{ $editingLocale ?? setting('language_default', 'tr') }}">
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
@@ -78,7 +79,7 @@
         </div>
 
         <div class="col-xl-3">
-            <div class="card shadow-sm border-0 mb-4 sticky-xl-top" style="top: 1rem; z-index: 1;">
+            <div class="card shadow-sm border-0 mb-4 page-settings-card"">
                 <div class="card-header bg-white fw-bold text-primary">
                     <i class="fas fa-cog me-2"></i>Sayfa Ayarları
                 </div>
@@ -132,6 +133,26 @@
                         <textarea name="meta_description" class="form-control" rows="4" maxlength="160">{{ old('meta_description', $page->meta_description) }}</textarea>
                         <div class="form-text text-end"><span id="meta-count">{{ strlen(old('meta_description', $page->meta_description ?? '')) }}</span>/160</div>
                     </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4 page-language-card">
+                <div class="card-header bg-white fw-bold"><i class="fas fa-language text-success me-2"></i>Sayfa Dilleri</div>
+                <div class="card-body">
+                    <div class="small text-muted mb-3">Bir dili kopyaladığınızda tüm modüller aynı builder yapısıyla açılır. Buton, başlık, özel HTML ve kolon içindeki metinleri ayrı ayrı çevirebilirsiniz.</div>
+                    @php $defaultLocale = (string) setting('language_default', 'tr'); @endphp
+                    <div class="d-grid gap-2">
+                        <a class="btn {{ ($editingLocale ?? $defaultLocale) === $defaultLocale ? 'btn-success' : 'btn-outline-success' }}" href="{{ route('pages.edit', ['page' => $sourcePage ?? $page, 'locale' => $defaultLocale]) }}">Türkçe ana içerik</a>
+                        @foreach(active_locales() as $locale)
+                            @continue($locale === $defaultLocale)
+                            @if(isset($translations[$locale]))
+                                <a class="btn {{ ($editingLocale ?? '') === $locale ? 'btn-success' : 'btn-outline-success' }}" href="{{ route('pages.edit', ['page' => $sourcePage ?? $page, 'locale' => $locale]) }}">{{ supported_locales()[$locale] ?? strtoupper($locale) }} dilini düzenle</a>
+                            @else
+                                <a class="btn btn-outline-primary w-100" href="{{ route('pages.translation.clone', ['page' => $sourcePage ?? $page, 'locale' => $locale]) }}"><i class="fas fa-copy me-1"></i>{{ supported_locales()[$locale] ?? strtoupper($locale) }} kopyası oluştur</a>
+                            @endif
+                        @endforeach
+                    </div>
+                    @if(($editingLocale ?? $defaultLocale) !== $defaultLocale)<div class="alert alert-success small mt-3 mb-0"><strong>{{ supported_locales()[$editingLocale] ?? strtoupper($editingLocale) }}</strong> dili düzenleniyor. Türkçe ana sayfa korunur.</div>@endif
                 </div>
             </div>
 
@@ -517,6 +538,14 @@
     .font-monospace { font-size: .85rem; }
     .nested-column { min-height: 130px; padding: .75rem; border: 1px dashed #cbd5e1; border-radius: .45rem; background: #fff; }
     .nested-container:empty::before { content: 'Bu sütuna modül ekleyin'; display: block; color: #adb5bd; font-size: .78rem; text-align: center; padding: .8rem .2rem; }
+    .nested-column { min-width: 0; overflow: hidden; }
+    .nested-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+    .nested-toolbar .btn { width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; padding: .32rem .25rem; font-size: .74rem; }
+    @media (max-width: 575.98px) { .nested-toolbar { grid-template-columns: 1fr; } }
+
+    .nested-toolbar { display:flex; flex-wrap:wrap; gap:.3rem; }
+    .nested-toolbar .btn { flex:1 1 auto; min-width:0; white-space:normal; line-height:1.15; padding:.3rem .38rem; }
+    .page-settings-card { position:relative; z-index:1; }
     .nested-block { border: 1px solid #dee2e6; border-radius: .35rem; padding: .55rem; margin-bottom: .55rem; background: #f8fafc; }
     .nested-block:last-child { margin-bottom: 0; }
     .nested-block-title { font-size: .78rem; font-weight: 600; color: #495057; }

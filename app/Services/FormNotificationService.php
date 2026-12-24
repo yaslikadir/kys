@@ -12,8 +12,21 @@ class FormNotificationService
     public function sendAdminNotification(FormSubmission $submission): bool
     {
         $submission->loadMissing('form');
+
+        if ((string) setting('notify_new_contact_form', '1') !== '1') {
+            $submission->update(['notification_status' => 'disabled', 'notification_error' => null]);
+            return false;
+        }
+
         $form = $submission->form;
-        $recipients = array_values(array_unique(array_filter($form->notification_emails ?: config('forms.default_recipients', []))));
+        $globalRecipient = (string) setting('notify_admin_email', '');
+        $configuredRecipients = $globalRecipient !== ''
+            ? [$globalRecipient]
+            : ($form->notification_emails ?: config('forms.default_recipients', []));
+        $recipients = array_values(array_unique(array_filter(
+            $configuredRecipients,
+            fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL)
+        )));
         if (!$recipients) {
             $submission->update(['notification_status' => 'not_configured', 'notification_error' => 'Bildirim alıcısı ayarlanmamış.']);
             return false;

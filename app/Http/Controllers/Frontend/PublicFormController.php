@@ -18,7 +18,8 @@ class PublicFormController extends Controller
     public function show(string $slug): View
     {
         $form = ManagedForm::where('slug', $slug)->where('is_active', true)->firstOrFail();
-        return view('frontend.forms.show', compact('form'));
+        $captcha = $this->createMathCaptcha($form->slug);
+        return view('frontend.forms.show', compact('form', 'captcha'));
     }
 
     public function submit(Request $request, string $slug, FormNotificationService $notifications): RedirectResponse
@@ -28,6 +29,15 @@ class PublicFormController extends Controller
         // Honeypot bot kontrolü: kullanıcıya aynı başarı mesajı gösterilir, kayıt oluşturulmaz.
         if (trim((string) $request->input('_website')) !== '') {
             return back()->with('form_success', $form->success_message ?: 'Formunuz alındı. Teşekkür ederiz.');
+        }
+
+        if ((string) setting('captcha_provider', 'math') === 'math') {
+            $expected = session('form_captcha.'.$form->slug);
+            $answer = trim((string) $request->input('captcha_answer'));
+            if ($expected !== null && ($answer === '' || !hash_equals((string) $expected, $answer))) {
+                return back()->withErrors(['captcha_answer' => 'Güvenlik sorusunun cevabı doğru değil. Lütfen tekrar deneyin.'])->withInput();
+            }
+            if ($expected !== null) session()->forget('form_captcha.'.$form->slug);
         }
 
         [$rules, $attributes] = $this->validationRules($form);
@@ -83,6 +93,22 @@ class PublicFormController extends Controller
         $notifications->sendAutoresponder($submission);
 
         return back()->with('form_success', $form->success_message ?: 'Formunuz başarıyla gönderildi. Teşekkür ederiz.');
+    }
+
+    private function createMathCaptcha(string $slug): array
+    {
+        if ((string) setting('captcha_provider', 'math') !== 'math') {
+            return ['question' => null];
+        }
+
+        $left = random_int(2, 18);
+        $right = random_int(2, 12);
+        $operator = random_int(0, 1) === 0 ? '+' : '-';
+        if ($operator === '-' && $right > $left) [$left, $right] = [$right, $left];
+        $answer = $operator === '+' ? $left + $right : $left - $right;
+        session()->put('form_captcha.'.$slug, $answer);
+
+        return ['question' => $left.' '.$operator.' '.$right.' = ?'];
     }
 
     private function validationRules(ManagedForm $form): array

@@ -21,6 +21,29 @@
                 <div class="mb-3"><label class="form-label fw-bold" for="post-excerpt">Kısa özet</label><textarea id="post-excerpt" name="excerpt" class="form-control" rows="3" maxlength="3000" placeholder="Yazı listelerinde ve sosyal paylaşım kartlarında gösterilecek kısa açıklama">{{ old('excerpt', $post->excerpt) }}</textarea></div>
                 <div class="mb-0"><label class="form-label fw-bold" for="post-content">İçerik <span class="text-danger">*</span></label><textarea id="post-content" name="content" class="form-control rich-text @error('content') is-invalid @enderror" rows="20" required>{{ old('content', $post->content) }}</textarea><div class="form-text">Biçimlendirme araç çubuğunu kullanın. Yayın sayfasında güvenli HTML etiketleri filtrelenir.</div></div>
             </div></div>
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-bold"><i class="fas fa-language text-success me-2"></i>Diğer Dil İçerikleri</div>
+                <div class="card-body p-4">
+                    <div class="alert alert-light border small">Türkçe içerik yukarıdaki ana alanlardan kaydedilir. Diğer dilleri aynı ekranda aşağıdan doldurabilirsiniz. Boş bırakılan dil, Türkçe içeriğe düşer.</div>
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        @foreach(['en' => 'English', 'de' => 'Deutsch'] as $locale => $label)
+                            <li class="nav-item" role="presentation"><button class="nav-link {{ $loop->first ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#post-locale-{{ $locale }}" type="button">{{ $label }}</button></li>
+                        @endforeach
+                    </ul>
+                    <div class="tab-content">
+                        @foreach(['en' => 'English', 'de' => 'Deutsch'] as $locale => $label)
+                            @php $translation = $translations[$locale] ?? null; @endphp
+                            <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="post-locale-{{ $locale }}">
+                                <div class="mb-3"><label class="form-label fw-bold">{{ $label }} başlık</label><input name="translations[{{ $locale }}][title]" class="form-control" value="{{ old('translations.'.$locale.'.title', $translation?->title) }}" maxlength="255"></div>
+                                <div class="mb-3"><label class="form-label">{{ $label }} kalıcı bağlantı</label><input name="translations[{{ $locale }}][slug]" class="form-control" value="{{ old('translations.'.$locale.'.slug', $translation?->slug) }}" maxlength="190" placeholder="İngilizce veya Almanca kısa adres"></div>
+                                <div class="mb-3"><label class="form-label">{{ $label }} kısa özet</label><textarea name="translations[{{ $locale }}][excerpt]" class="form-control" rows="3" maxlength="3000">{{ old('translations.'.$locale.'.excerpt', $translation?->excerpt) }}</textarea></div>
+                                <div class="mb-3"><label class="form-label">{{ $label }} içerik</label><textarea name="translations[{{ $locale }}][content]" class="form-control translation-rich-text" rows="12">{{ old('translations.'.$locale.'.content', $translation?->content) }}</textarea></div>
+                                <div class="row g-3"><div class="col-md-6"><label class="form-label">SEO başlığı</label><input name="translations[{{ $locale }}][meta_title]" class="form-control" value="{{ old('translations.'.$locale.'.meta_title', $translation?->meta_title) }}" maxlength="255"></div><div class="col-md-6"><label class="form-label">SEO açıklaması</label><textarea name="translations[{{ $locale }}][meta_description]" class="form-control" rows="2" maxlength="160">{{ old('translations.'.$locale.'.meta_description', $translation?->meta_description) }}</textarea></div></div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
             <div class="card shadow-sm border-0 mb-4"><div class="card-header bg-white fw-bold"><i class="fas fa-search text-success me-2"></i>SEO Ayarları</div><div class="card-body p-4">
                 <div class="mb-3"><label class="form-label" for="meta-title">Meta başlık</label><input id="meta-title" name="meta_title" class="form-control" maxlength="255" value="{{ old('meta_title', $post->meta_title) }}"><div class="form-text">Boş bırakılırsa yazı başlığı kullanılır.</div></div>
                 <div><label class="form-label" for="meta-description">Meta açıklama</label><textarea id="meta-description" name="meta_description" class="form-control" rows="3" maxlength="160">{{ old('meta_description', $post->meta_description) }}</textarea><div class="form-text text-end"><span id="meta-count">{{ strlen(old('meta_description', $post->meta_description ?? '')) }}</span>/160</div></div>
@@ -70,6 +93,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     .then(async function (response) { const result = await response.json(); if (!response.ok) throw new Error(result.message || 'Görsel yüklenemedi.'); return result.location; });
             },
             setup: function (editor) { editor.on('change keyup', function () { editor.save(); }); }
+        });
+        document.querySelectorAll('.translation-rich-text').forEach(function (textarea) {
+            tinymce.init({
+                target: textarea, height: 360, menubar: 'file edit view insert format tools table help',
+                plugins: 'advlist autolink lists link image table code fullscreen searchreplace wordcount',
+                toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | code fullscreen',
+                branding: false, promotion: false, language: 'tr',
+                language_url: 'https://cdn.jsdelivr.net/npm/tinymce-i18n@26.9.14/langs7/tr.js',
+                setup: function (editor) { editor.on('change keyup', function () { editor.save(); }); }
+            });
         });
     }
     document.getElementById('postForm').addEventListener('submit', function () { if (window.tinymce) tinymce.triggerSave(); });

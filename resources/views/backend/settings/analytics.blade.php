@@ -2,7 +2,10 @@
 @section('settings_title', 'Analytics & İzleme (Tracking) Kodları')
 @section('settings_content')
 
-    <h5 class="text-primary mb-3"><i data-feather="pie-chart" class="me-2"></i>Standart Servis ID'leri</h5>
+    <h5 class="text-primary mb-3"><i data-feather="pie-chart" class="me-2"></i>Ölçüm ve doğrulama kodları</h5>
+    <div class="alert alert-info alert-solid mb-4">
+        Kimlikleri kaydettiğinizde ilgili kodlar ziyaretçi sayfalarına otomatik eklenir. Google Tag Manager kullanıyorsanız GA4 kodunu ayrıca eklemeyin; çift ölçüm oluşmasını önlemek için GA4 kodu GTM varken doğrudan yüklenmez.
+    </div>
     <div class="row gx-3 mb-3">
         <div class="col-md-6">
             <label class="small mb-1">Google Analytics ID (G-XXXXX)</label>
@@ -24,7 +27,7 @@
         </div>
     </div>
 
-    <h5 class="text-primary mb-3"><i data-feather="code" class="me-2"></i>Özel Betikler (Custom Scripts)</h5>
+    <h5 class="text-primary mb-3"><i data-feather="code" class="me-2"></i>Özel betikler</h5>
     <div class="alert alert-warning alert-solid mb-3">
         <i data-feather="alert-triangle" class="me-1"></i>
         Bu alanlara eklenecek kodlar doğrudan HTML içine render edilir. Microsoft Clarity, Hotjar veya özel JS kodlarınızı ( &lt;script&gt; etiketleriyle birlikte ) ekleyebilirsiniz.

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
+use App\Models\PostTranslation;
 use App\Models\PostCategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,6 +43,7 @@ class PostController extends Controller
         return view('backend.posts.create', [
             'post' => new Post(),
             'categories' => PostCategory::orderBy('name')->get(),
+            'translations' => collect(),
         ]);
     }
 
@@ -59,6 +61,7 @@ class PostController extends Controller
 
         $post = Post::create($validated);
         $post->categories()->sync($categoryIds);
+        $this->syncTranslations($request, $post);
 
         return redirect()->route('posts.edit', $post)->with('success', 'Yazı kaydedildi.');
     }
@@ -84,6 +87,7 @@ class PostController extends Controller
         return view('backend.posts.edit', [
             'post' => $post,
             'categories' => PostCategory::orderBy('name')->get(),
+            'translations' => $post->translations()->get()->keyBy('locale'),
         ]);
     }
 
@@ -106,6 +110,7 @@ class PostController extends Controller
 
         $post->update($validated);
         $post->categories()->sync($categoryIds);
+        $this->syncTranslations($request, $post);
 
         return redirect()->route('posts.edit', $post)->with('success', 'Yazı güncellendi.');
     }
@@ -169,5 +174,41 @@ class PostController extends Controller
         if (!$path || !str_starts_with($path, 'uploads/posts/')) return;
         $fullPath = public_path($path);
         if (File::exists($fullPath)) File::delete($fullPath);
+    }
+
+    private function syncTranslations(Request $request, Post $post): void
+    {
+        foreach ((array) $request->input('translations', []) as $locale => $translation) {
+            if (!in_array($locale, active_locales(), true) || $locale === (string) setting('language_default', 'tr') || !is_array($translation)) {
+                continue;
+            }
+
+            $title = trim((string) ($translation['title'] ?? ''));
+            if ($title === '') continue;
+
+            PostTranslation::updateOrCreate(
+                ['post_id' => $post->getKey(), 'locale' => $locale],
+                [
+                    'title' => $title,
+                    'slug' => $this->uniqueTranslationSlug($translation['slug'] ?? null, $title, $locale, $post),
+                    'excerpt' => $translation['excerpt'] ?? null,
+                    'content' => $translation['content'] ?? null,
+                    'meta_title' => $translation['meta_title'] ?? null,
+                    'meta_description' => $translation['meta_description'] ?? null,
+                ]
+            );
+        }
+    }
+
+    private function uniqueTranslationSlug(?string $requested, string $title, string $locale, Post $post): string
+    {
+        $base = Str::slug($requested ?: $title) ?: 'yazi';
+        $candidate = $base;
+        $suffix = 2;
+        while (PostTranslation::where('locale', $locale)->where('slug', $candidate)
+            ->where('post_id', '!=', $post->getKey())->exists()) {
+            $candidate = $base.'-'.$suffix++;
+        }
+        return $candidate;
     }
 }

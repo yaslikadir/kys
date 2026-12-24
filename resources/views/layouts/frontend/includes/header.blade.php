@@ -149,6 +149,20 @@ $mobileMenuData=get_menu($mobileMenuId);
     </div>
 </header>
 
+@if((string) setting('language_selector_active', '1') === '1' && count(active_locales()) > 1)
+    <div class="kyslab-header-language-switcher" aria-label="Dil seçimi">
+        @foreach(active_locales() as $locale)
+            <a href="{{ route('locale.switch', ['locale' => $locale, 'redirect' => url()->full()]) }}" class="{{ current_locale() === $locale ? 'active' : '' }}" title="{{ supported_locales()[$locale] }}">{{ strtoupper($locale) }}</a>
+        @endforeach
+    </div>
+    <style>
+        .kyslab-header-language-switcher{position:absolute;top:10px;right:20px;z-index:100000;display:flex;gap:4px;padding:3px;background:rgba(255,255,255,.92);border:1px solid #e4eadf;border-radius:6px;box-shadow:0 3px 12px rgba(37,65,42,.08)}
+        .kyslab-header-language-switcher a{color:#607064;text-decoration:none;font-size:10px;font-weight:700;padding:3px 5px;border-radius:4px;line-height:1.1}
+        .kyslab-header-language-switcher a:hover,.kyslab-header-language-switcher a.active{color:#fff;background:#79b83f}
+        @media(max-width:991px){.kyslab-header-language-switcher{top:14px;right:62px}}
+    </style>
+@endif
+
 <div class="offcanvas offcanvas-end" tabindex="-1" id="mobileMenuOffcanvas" aria-labelledby="mobileMenuOffcanvasLabel">
     <div class="offcanvas-header border-bottom">
         <img src="{{setting('favicon',asset('frontend/akademicevre-logo-yeni.webp'))}}" style="max-height:40px" alt="Logo">

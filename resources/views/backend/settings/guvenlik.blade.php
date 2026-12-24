@@ -51,6 +51,7 @@
         </div>
         <div class="col-md-6">
             <label class="small mb-1">Aynı Anda Çoklu Cihaz Girişi (Concurrent)</label>
+            <div class="form-text">Bu seçenek session takip altyapısı tamamlandığında eski oturumları kapatır.</div>
             <select class="form-select" name="security_concurrent_sessions">
                 <option value="1" {{ ($settings['security_concurrent_sessions'] ?? '') == '1' ? 'selected' : '' }}>İzin Ver (Aynı hesapla farklı yerlerden girilebilir)</option>
                 <option value="0" {{ ($settings['security_concurrent_sessions'] ?? '') == '0' ? 'selected' : '' }}>Engelle (Eski oturumu kapat)</option>
